@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block eyebrow %}<p class="eyebrow">Welcome</p>{% endblock %}
+{% block heading %}Personal Expense &amp; Budget Analyzer{% endblock %}
+{% block subheading %}Your spending overview for {{ s.month_label }}{% endblock %}
+
+{% block content %}
+
+    <!-- Budget alert / warning message -->
+    <div class="alert alert-{{ s.status.level }}">
+        <strong>{{ s.status.title }}</strong>
+        <span>{{ s.status.message }}</span>
+        {% if not s.has_budget %}
+            <a class="alert-link" href="{{ url_for('set_budget') }}">Set budget &rarr;</a>
+        {% endif %}
+    </div>
+
+    <!-- Summary cards -->
+    <section class="stat-grid stat-grid-5">
+        <div class="card stat-card">
+            <p class="stat-label">Monthly Budget</p>
+            <p class="stat-value">{{ s.budget_paise | rupees }}</p>
+            <p class="stat-hint">{% if s.has_budget %}Applies to every month{% else %}Not set yet{% endif %}</p>
+        </div>
+
+        <div class="card stat-card">
+            <p class="stat-label">Total Expenses</p>
+            <p class="stat-value">{{ s.spent_paise | rupees }}</p>
+            <p class="stat-hint">{{ s.month_label }}</p>
+        </div>
+
+        <div class="card stat-card">
+            <p class="stat-label">Remaining Budget</p>
+            <p class="stat-value {% if s.has_budget and s.remaining_paise < 0 %}negative{% endif %}">{{ s.remaining_paise | rupees }}</p>
+            <p class="stat-hint">
+                {% if not s.has_budget %}Set a budget to see this
+                {% elif s.remaining_paise < 0 %}Over budget
+                {% else %}Still available{% endif %}
+            </p>
+        </div>
+
+        <div class="card stat-card">
+            <p class="stat-label">Budget Used</p>
+            <p class="stat-value">{{ "%.1f"|format(s.status.percent) }}%</p>
+            <div class="bar bar-{{ s.status.level }}">
+                <div class="bar-fill" style="width: {{ s.status.bar_percent }}%"></div>
+            </div>
+        </div>
+
+        <div class="card stat-card">
+            <p class="stat-label">Transactions</p>
+            <p class="stat-value">{{ s.count }}</p>
+            <p class="stat-hint">Recorded in {{ s.month_label }}</p>
+        </div>
+    </section>
+
+    <!-- Recent transactions -->
+    <section class="card">
+        <div class="card-header">
+            <h2>Recent Transactions</h2>
+            <a class="link" href="{{ url_for('expenses') }}">View all &rarr;</a>
+        </div>
+
+        {% if s.recent %}
+            <div class="table-wrap">
+                <table class="table-stack">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th class="num">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in s.recent %}
+                        <tr>
+                            <td data-label="Date">{{ item.expense_date | pretty_date }}</td>
+                            <td data-label="Category"><span class="badge cat-{{ item.category | lower }}">{{ item.category }}</span></td>
+                            <td data-label="Description">{{ item.description or "—" }}</td>
+                            <td class="num" data-label="Amount">{{ item.amount_paise | rupees }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No transactions recorded for {{ s.month_label }}.
+                <a class="link" href="{{ url_for('add_expense') }}">Add your first expense</a>.</p>
+        {% endif %}
+    </section>
+
+{% endblock %}

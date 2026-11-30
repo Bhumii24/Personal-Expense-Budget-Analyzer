@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Budget Status{% endblock %}
+{% block heading %}Budget Status{% endblock %}
+{% block subheading %}How your spending compares with your budget in {{ s.month_label }}.{% endblock %}
+
+{% block content %}
+
+    <div class="alert alert-{{ s.status.level }}">
+        <strong>{{ s.status.title }}</strong>
+        <span>{{ s.status.message }}</span>
+        {% if not s.has_budget %}
+            <a class="alert-link" href="{{ url_for('set_budget') }}">Set budget &rarr;</a>
+        {% endif %}
+    </div>
+
+    <section class="stat-grid stat-grid-4">
+        <div class="card stat-card">
+            <p class="stat-label">Monthly Budget</p>
+            <p class="stat-value">{{ s.budget_paise | rupees }}</p>
+        </div>
+        <div class="card stat-card">
+            <p class="stat-label">Total Expenses</p>
+            <p class="stat-value">{{ s.spent_paise | rupees }}</p>
+        </div>
+        <div class="card stat-card">
+            <p class="stat-label">Remaining Budget</p>
+            <p class="stat-value {% if s.has_budget and s.remaining_paise < 0 %}negative{% endif %}">{{ s.remaining_paise | rupees }}</p>
+        </div>
+        <div class="card stat-card">
+            <p class="stat-label">Percentage Used</p>
+            <p class="stat-value">{{ "%.1f"|format(s.status.percent) }}%</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Budget Used</h2>
+            <p class="card-total">{{ "%.1f"|format(s.status.percent) }}%</p>
+        </div>
+        <div class="bar bar-large bar-{{ s.status.level }}">
+            <div class="bar-fill" style="width: {{ s.status.bar_percent }}%"></div>
+        </div>
+        <p class="stat-hint">The bar stops at 100% even when the budget is exceeded.</p>
+    </section>
+
+    <section class="card">
+        <h2>How the status is decided</h2>
+        <ul class="rules">
+            <li><span class="dot dot-safe"></span> Below 80% used &mdash; within budget</li>
+            <li><span class="dot dot-warning"></span> 80% or more, but below 100% &mdash; warning</li>
+            <li><span class="dot dot-full"></span> Exactly 100% &mdash; budget fully used</li>
+            <li><span class="dot dot-exceeded"></span> Above 100% &mdash; budget exceeded</li>
+        </ul>
+    </section>
+
+{% endblock %}

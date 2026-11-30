@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}All Expenses{% endblock %}
+{% block heading %}All Expenses{% endblock %}
+{% block subheading %}Every expense you have recorded, newest first.{% endblock %}
+
+{% block content %}
+
+    <section class="card">
+        {% if expenses %}
+            <div class="table-wrap">
+                <table class="table-stack">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th class="num">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in expenses %}
+                        <tr>
+                            <td data-label="Date">{{ item.expense_date | pretty_date }}</td>
+                            <td data-label="Category"><span class="badge cat-{{ item.category | lower }}">{{ item.category }}</span></td>
+                            <td data-label="Description">{{ item.description or "—" }}</td>
+                            <td class="num" data-label="Amount">{{ item.amount_paise | rupees }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3">Total of {{ expenses | length }} expense{{ "" if expenses | length == 1 else "s" }}</td>
+                            <td class="num">{{ total_paise | rupees }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No expenses have been recorded yet.
+                <a class="link" href="{{ url_for('add_expense') }}">Add your first expense</a>.</p>
+        {% endif %}
+    </section>
+
+{% endblock %}

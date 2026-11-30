@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Add Expense{% endblock %}
+{% block heading %}Add Expense{% endblock %}
+{% block subheading %}Record something you spent money on.{% endblock %}
+
+{% block content %}
+
+    <section class="card form-card">
+        <form method="post" action="{{ url_for('add_expense') }}" novalidate>
+
+            <div class="field">
+                <label for="amount">Expense amount (₹)</label>
+                <input type="text" id="amount" name="amount" inputmode="decimal"
+                       placeholder="e.g. 249.50" value="{{ form.amount }}" autocomplete="off">
+            </div>
+
+            <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="" {% if not form.category %}selected{% endif %} disabled>Choose a category</option>
+                    {% for name in categories %}
+                        <option value="{{ name }}" {% if form.category == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" value="{{ form.date }}" max="{{ today }}">
+            </div>
+
+            <div class="field">
+                <label for="description">Description <span class="optional">(optional)</span></label>
+                <input type="text" id="description" name="description" maxlength="100"
+                       placeholder="e.g. Lunch at the canteen" value="{{ form.description }}" autocomplete="off">
+            </div>
+
+            <button class="btn" type="submit">Add Expense</button>
+        </form>
+    </section>
+
+{% endblock %}

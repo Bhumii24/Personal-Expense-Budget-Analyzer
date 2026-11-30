@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Category Analysis{% endblock %}
+{% block heading %}Category Analysis{% endblock %}
+{% block subheading %}Where your money went in {{ s.month_label }}.{% endblock %}
+
+{% block content %}
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Spending by Category</h2>
+            <p class="card-total">Overall total: <strong>{{ s.spent_paise | rupees }}</strong></p>
+        </div>
+
+        {% if s.count == 0 %}
+            <p class="empty">No expenses recorded for {{ s.month_label }}, so every category is ₹0.00.
+                <a class="link" href="{{ url_for('add_expense') }}">Add an expense</a>.</p>
+        {% endif %}
+
+        <div class="category-list">
+            {% for c in s.categories %}
+            <div class="category-row">
+                <div class="category-top">
+                    <span class="badge cat-{{ c.name | lower }}">{{ c.name }}</span>
+                    <span class="category-meta">{{ c.count }} expense{{ "" if c.count == 1 else "s" }} &middot; {{ c.share }}% of spending</span>
+                    <span class="category-amount">{{ c.total_paise | rupees }}</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill fill-{{ c.name | lower }}" style="width: {{ c.share }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="total-row">
+            <span>Overall spending total</span>
+            <strong>{{ s.spent_paise | rupees }}</strong>
+        </div>
+    </section>
+
+{% endblock %}

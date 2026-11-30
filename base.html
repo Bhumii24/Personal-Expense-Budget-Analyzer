@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dashboard{% endblock %} | Personal Expense &amp; Budget Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="layout">
+
+    <!-- ===== Sidebar navigation ===== -->
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('index') }}">
+            <span class="brand-logo">₹</span>
+            <span class="brand-text">Expense &amp; Budget<br><small>Analyzer</small></span>
+        </a>
+
+        <nav class="nav">
+            {% set nav_items = [
+                ('index', '▦', 'Dashboard'),
+                ('set_budget', '₹', 'Set Budget'),
+                ('add_expense', '＋', 'Add Expense'),
+                ('expenses', '☰', 'All Expenses'),
+                ('category_analysis', '%', 'Category Analysis'),
+                ('budget_status', '◎', 'Budget Status'),
+                ('summary', '▤', 'Monthly Summary')
+            ] %}
+            {% for endpoint, icon, label in nav_items %}
+                <a class="nav-link {% if request.endpoint == endpoint %}active{% endif %}"
+                   href="{{ url_for(endpoint) }}">
+                    <span class="nav-icon">{{ icon }}</span>
+                    <span>{{ label }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <p class="sidebar-note">All amounts are in Indian Rupees (₹)</p>
+    </aside>
+
+    <!-- ===== Main content ===== -->
+    <main class="content">
+
+        <header class="page-header">
+            <div>
+                {% block eyebrow %}{% endblock %}
+                <h1>{% block heading %}{% endblock %}</h1>
+                <p class="page-subtitle">{% block subheading %}{% endblock %}</p>
+            </div>
+
+            {# The month picker only appears on pages that receive a month list. #}
+            {% if months is defined %}
+            <form class="month-picker" method="get" action="{{ request.path }}">
+                <label for="month">Month</label>
+                <select id="month" name="month">
+                    {% for m in months %}
+                        <option value="{{ m.value }}" {% if m.value == selected_month %}selected{% endif %}>{{ m.label }}</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-small" type="submit">View</button>
+            </form>
+            {% endif %}
+        </header>
+
+        <!-- Flash messages (success and error notifications from Flask) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-area">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="footer">Personal Expense &amp; Budget Analyzer &middot; Flask &amp; SQLite &middot; College Project</footer>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Set Budget{% endblock %}
+{% block heading %}Set Monthly Budget{% endblock %}
+{% block subheading %}Enter how much you plan to spend each month.{% endblock %}
+
+{% block content %}
+
+    <section class="card form-card">
+        {% if current_budget %}
+            <p class="current-value">Current monthly budget: <strong>{{ current_budget | rupees }}</strong></p>
+        {% else %}
+            <p class="current-value">You have not set a budget yet.</p>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('set_budget') }}" novalidate>
+            <div class="field">
+                <label for="budget">Monthly budget (₹)</label>
+                <input type="text" id="budget" name="budget" inputmode="decimal"
+                       placeholder="e.g. 15000" value="{{ form_value }}" autocomplete="off">
+                <small>Enter a positive number. Up to 2 decimal places are allowed.</small>
+            </div>
+
+            <button class="btn" type="submit">Save Budget</button>
+        </form>
+    </section>
+
+{% endblock %}

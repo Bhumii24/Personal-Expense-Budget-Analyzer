@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Monthly Summary{% endblock %}
+{% block heading %}Monthly Summary{% endblock %}
+{% block subheading %}Everything about {{ s.month_label }} in one place.{% endblock %}
+
+{% block content %}
+
+    <section class="stat-grid stat-grid-3">
+        <div class="card stat-card">
+            <p class="stat-label">Recorded Expenses</p>
+            <p class="stat-value">{{ s.count }}</p>
+        </div>
+        <div class="card stat-card">
+            <p class="stat-label">Total Amount Spent</p>
+            <p class="stat-value">{{ s.spent_paise | rupees }}</p>
+        </div>
+        <div class="card stat-card">
+            <p class="stat-label">Budget Status</p>
+            <p class="stat-value stat-value-text status-text-{{ s.status.level }}">{{ s.status.title }}</p>
+        </div>
+    </section>
+
+    <div class="alert alert-{{ s.status.level }}">
+        <strong>{{ s.status.title }}</strong>
+        <span>{{ s.status.message }}</span>
+        {% if not s.has_budget %}
+            <a class="alert-link" href="{{ url_for('set_budget') }}">Set budget &rarr;</a>
+        {% endif %}
+    </div>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Category-wise Totals</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th class="num">Expenses</th>
+                        <th class="num">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in s.categories %}
+                    <tr>
+                        <td><span class="badge cat-{{ c.name | lower }}">{{ c.name }}</span></td>
+                        <td class="num">{{ c.count }}</td>
+                        <td class="num">{{ c.total_paise | rupees }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td>Total</td>
+                        <td class="num">{{ s.count }}</td>
+                        <td class="num">{{ s.spent_paise | rupees }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header">
+            <h2>Budget at a Glance</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <tbody>
+                    <tr><td>Monthly budget</td><td class="num">{{ s.budget_paise | rupees }}</td></tr>
+                    <tr><td>Total spent</td><td class="num">{{ s.spent_paise | rupees }}</td></tr>
+                    <tr><td>Remaining budget</td><td class="num">{{ s.remaining_paise | rupees }}</td></tr>
+                    <tr><td>Percentage used</td><td class="num">{{ "%.1f"|format(s.status.percent) }}%</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+{% endblock %}
